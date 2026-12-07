@@ -1,0 +1,58 @@
+# Virtual environments
+.venv/
+.venv*/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+dist/
+build/
+*.spec
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.pyo
+
+# App / conversion outputs
+cartones_v/
+cartones_v*/
+Cartones_*/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local / secrets
+.env
+.env.*
+!.env.example
+config.json
+config.local.json
+local_config.json
+
+# Local runtime data
+ventas_pena.db
+backup_ventas.csv
+backup_*.csv
+*.db
+*.sqlite
+*.sqlite3
+
+# Private project backups
+_respaldo_app_original/

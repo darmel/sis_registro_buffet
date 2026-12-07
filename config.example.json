@@ -1,0 +1,16 @@
+{
+  "webhook_url": "",
+  "api_key": "",
+  "pin_admin": "CAMBIAR_ESTE_PIN",
+  "cambio_inicial": 0,
+  "tipos": [
+    "Comida",
+    "Bebida",
+    "Mesa Dulce"
+  ],
+  "usar_checkboxes": true,
+  "sync_enabled": false,
+  "sync_mode": "manual",
+  "sync_interval_minutes": 15,
+  "sync_every_orders": 10
+}
