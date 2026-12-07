@@ -37,8 +37,6 @@ En Windows, activar el entorno con:
 
 Si `config.json` no existe, la aplicación copia automáticamente `config.example.json`.
 
-Ejecutar:
-
 ```bash
 python main.py
 ```
@@ -88,10 +86,7 @@ Puede dejarse `webhook_url` vacío y usar la aplicación completamente offline.
 
 ### 1. Crear la hoja
 
-Crear una hoja con estas pestañas:
-
-- `Control`
-- `Precios`
+Crear las pestañas `Control` y `Precios`.
 
 En `Precios`, fila 1:
 
@@ -113,8 +108,6 @@ En `Control`, la fila 1 debe contener al menos:
 N Orden | Fecha y Hora | Comprador | Total | Medio de Pago | Paga Con | Vuelto | Estado
 ```
 
-Los nombres de los productos pueden agregarse como columnas posteriores. El Apps Script normaliza nombres y acentos para relacionarlos con el catálogo.
-
 ### 2. Crear Apps Script
 
 1. Abrir la hoja.
@@ -127,40 +120,31 @@ Los nombres de los productos pueden agregarse como columnas posteriores. El Apps
 En Apps Script:
 
 1. Abrir **Configuración del proyecto**.
-2. Agregar una propiedad de script:
-   - Nombre: `CAJA_API_KEY`
-   - Valor: una clave larga y aleatoria.
+2. Agregar la propiedad `CAJA_API_KEY` con una clave larga y aleatoria.
+3. Escribir la misma clave en `config.json`, dentro de `api_key`.
 
-La misma clave debe escribirse en `config.json`, dentro de `api_key`.
-
-Ejemplo de clave:
-
-```text
-CambiarPorUnaClaveAleatoriaDeAlMenos32Caracteres
-```
-
-No publicar esta clave en GitHub ni compartirla públicamente.
-
-Para generar una clave en Linux o macOS:
+Generar una clave en Linux o macOS:
 
 ```bash
 openssl rand -hex 32
 ```
+
+No publicar esta clave ni la URL del webhook en GitHub.
 
 ### 4. Implementar el webhook
 
 1. Elegir **Implementar > Nueva implementación**.
 2. Tipo: **Aplicación web**.
 3. Ejecutar como: **yo**.
-4. Quién tiene acceso: **Cualquier persona**.
-5. Implementar y autorizar.
+4. Quién tiene acceso: **Cualquiera**.
+5. Autorizar e implementar.
 6. Copiar la URL que termina en `/exec`.
 
-Si se modifica el script, crear una nueva implementación o una nueva versión de la implementación existente.
+Después de modificar el script, crear una nueva versión o una nueva implementación.
 
 ### 5. Configurar la aplicación
 
-Una opción es editar `config.json`. También puede configurarse desde **Precios y Productos**, desbloqueando con el PIN:
+También puede configurarse desde **Precios y Productos**, desbloqueando con el PIN:
 
 - URL del webhook.
 - Clave API.
@@ -170,21 +154,17 @@ Una opción es editar `config.json`. También puede configurarse desde **Precios
 
 ## Seguridad antes de publicar
 
-Antes de subir a GitHub:
-
 1. No subir `config.json`.
 2. No subir `ventas_pena.db`.
 3. No subir `backup_ventas.csv`.
 4. No subir `_respaldo_app_original/`.
 5. Cambiar el PIN predeterminado.
-6. Usar una clave API propia y distinta para cada instalación.
+6. Usar una clave API distinta para cada instalación.
 7. No publicar capturas que muestren claves o URLs reales.
-
-El repositorio ya incluye reglas en `.gitignore` para excluir configuraciones y datos locales.
 
 ## Uso básico
 
-Consultar `INSTRUCTIVO.md` para instrucciones completas destinadas al operador de caja y al administrador.
+Consultar `INSTRUCTIVO.md` para instrucciones destinadas al operador de caja y al administrador.
 
 ## Pruebas
 
