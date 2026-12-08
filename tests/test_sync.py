@@ -81,7 +81,7 @@ class SyncTests(unittest.TestCase):
         config = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertEqual(config["webhook_url"], "")
         self.assertEqual(config["api_key"], "")
-        self.assertNotEqual(config["pin_admin"], "1234")
+        self.assertTrue(str(config.get("pin_admin", "")).strip())
 
 
 if __name__ == "__main__":

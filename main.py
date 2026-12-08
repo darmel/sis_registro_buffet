@@ -138,7 +138,7 @@ class CajaApp(ctk.CTk):
         self.total_label.pack(pady=(0, 14))
 
         ctk.CTkLabel(pay, text="Medio de Pago").pack(anchor="w", padx=12)
-        self.payment_combo = ctk.CTkComboBox(pay, values=["", "Efectivo", "Transferencia"], state="readonly", command=lambda _: self._payment_changed())
+        self.payment_combo = ctk.CTkComboBox(pay, values=["", "Efectivo", "Transferencia", "Sin pago"], state="readonly", command=lambda _: self._payment_changed())
         self.payment_combo.set("")
         self.payment_combo.pack(fill="x", padx=12, pady=(4, 12))
         self._bind_payment_text_click(self.payment_combo)
@@ -169,11 +169,11 @@ class CajaApp(ctk.CTk):
 
         cards = ctk.CTkFrame(tab)
         cards.grid(row=0, column=0, sticky="ew", pady=(0, 8))
-        for index in range(5):
+        for index in range(6):
             cards.grid_columnconfigure(index, weight=1)
 
         self.summary_labels: dict[str, ctk.CTkLabel] = {}
-        items = [("efectivo", "Efectivo"), ("transferencia", "Transferencia"), ("total", "Total General"), ("esperado", "Caja Física Esperada"), ("vueltos", "Vueltos Entregados")]
+        items = [("efectivo", "Efectivo"), ("transferencia", "Transferencia"), ("sin_pago", "Consumo Sin Pago / Artistas"), ("total", "Total General"), ("esperado", "Caja Física Esperada"), ("vueltos", "Vueltos Entregados")]
         for index, (key, title) in enumerate(items):
             frame = ctk.CTkFrame(cards)
             frame.grid(row=0, column=index, padx=5, pady=8, sticky="nsew")
@@ -479,8 +479,11 @@ class CajaApp(ctk.CTk):
         if not items:
             messagebox.showwarning("Orden incompleta", "Seleccione al menos un producto.")
             return
-        if payment not in ("Efectivo", "Transferencia"):
+        if payment not in ("Efectivo", "Transferencia", "Sin pago"):
             messagebox.showwarning("Orden incompleta", "Seleccione el medio de pago.")
+            return
+        if payment == "Sin pago" and not self.buyer_entry.get().strip():
+            messagebox.showwarning("Comprador obligatorio", "Para una orden Sin pago debe completar Comprador / Mesa.")
             return
 
         total = sum(int(item["quantity"].get() or 0) * float(item["product"]["precio"])
@@ -525,6 +528,7 @@ class CajaApp(ctk.CTk):
         self.summary_labels["total"].configure(text=f"$ {data['total']:,.0f}")
         self.summary_labels["esperado"].configure(text=f"$ {data['efectivo_esperado']:,.0f}")
         self.summary_labels["vueltos"].configure(text=f"$ {data['vueltos']:,.0f}")
+        self.summary_labels["sin_pago"].configure(text=f"$ {data['sin_pago']:,.0f}")
 
         for widget in self.stock_scroll.winfo_children():
             widget.destroy()
@@ -840,7 +844,7 @@ class CajaApp(ctk.CTk):
         buyer.grid(row=2, column=0, padx=12, pady=(4, 8), sticky="ew")
 
         ctk.CTkLabel(dialog, text="Medio de pago").grid(row=3, column=0, padx=12, sticky="w")
-        payment = ctk.CTkComboBox(dialog, values=["Efectivo", "Transferencia"], state="readonly")
+        payment = ctk.CTkComboBox(dialog, values=["Efectivo", "Transferencia", "Sin pago"], state="readonly")
         payment.set(str(order["medio_pago"]))
         payment.grid(row=4, column=0, padx=12, pady=(4, 8), sticky="ew")
 

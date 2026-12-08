@@ -34,7 +34,7 @@ Al iniciar:
    - **Con checkboxes habilitados:** marca el producto y luego usa `+` o `-`.
    - **Sin checkboxes:** pulsa `+` directamente para sumar uno. El botón `-` resta uno.
 4. Verifica el **TOTAL**.
-5. Selecciona **Efectivo** o **Transferencia**.
+5. Selecciona **Efectivo**, **Transferencia** o **Sin pago**.
 
 ### Pago en efectivo
 
@@ -43,6 +43,21 @@ Al iniciar:
 3. Ingresa el monto recibido.
 4. Controla el **Vuelto** mostrado en pantalla.
 5. Pulsa `Tab` hasta llegar a **GUARDAR ORDEN** y presiona `Enter`, o usa el botón.
+
+### Sin pago — artistas o cortesías
+
+1. Selecciona **Sin pago**.
+2. Completa obligatoriamente **Comprador / Mesa** con el nombre del artista, grupo o invitado.
+3. Agrega los productos entregados.
+4. Comprueba el total visible.
+5. Guarda la orden normalmente.
+
+Estas órdenes:
+
+- Descuentan stock.
+- Conservan el total en el historial.
+- No suman ingresos ni efectivo esperado.
+- Se muestran por separado en **Consumo Sin Pago / Artistas**.
 
 ### Pago por transferencia
 

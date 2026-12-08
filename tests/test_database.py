@@ -76,6 +76,22 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(summary["total"], 0)
         self.assertEqual(self.db.sold_quantity("gaseosa"), 0)
 
+    def test_orden_sin_pago_descuenta_stock_sin_sumar_ingresos(self):
+        self.db.upsert_product("Chori", 3500, 160, tipo="Comida")
+
+        with self.assertRaises(ValueError):
+            self.db.save_order("", {"chori": 2}, "Sin pago", None, None)
+
+        order = self.db.save_order("Artista Invitado", {"chori": 2}, "Sin pago", None, None)
+        summary = self.db.summary(cambio_inicial=500)
+
+        self.assertEqual(order["total"], 7000)
+        self.assertEqual(summary["sin_pago"], 7000)
+        self.assertEqual(summary["efectivo"], 0)
+        self.assertEqual(summary["transferencia"], 0)
+        self.assertEqual(summary["total"], 0)
+        self.assertEqual(self.db.sold_quantity("chori"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

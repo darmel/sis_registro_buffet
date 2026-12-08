@@ -177,8 +177,13 @@ class Database:
         clean_items = {clave: int(cantidad) for clave, cantidad in items.items() if clave in active and int(cantidad) > 0}
         if not clean_items:
             raise ValueError("Seleccione al menos un producto")
-        if medio_pago not in ("Efectivo", "Transferencia"):
+        if medio_pago not in ("Efectivo", "Transferencia", "Sin pago"):
             raise ValueError("Seleccione un medio de pago")
+        if medio_pago == "Sin pago":
+            if not comprador.strip():
+                raise ValueError("Las órdenes Sin pago requieren Comprador / Mesa")
+            paga_con = None
+            vuelto = None
 
         total = round(sum(int(clean_items.get(p["clave"], 0)) * float(p["precio"]) for p in active.values()), 2)
         with self.lock:
@@ -231,6 +236,7 @@ class Database:
             with self._connect() as connection:
                 efectivo = float(connection.execute("SELECT COALESCE(SUM(total), 0) FROM ordenes WHERE estado = 'activa' AND medio_pago = 'Efectivo'").fetchone()[0])
                 transferencia = float(connection.execute("SELECT COALESCE(SUM(total), 0) FROM ordenes WHERE estado = 'activa' AND medio_pago = 'Transferencia'").fetchone()[0])
+                consumo_sin_pago = float(connection.execute("SELECT COALESCE(SUM(total), 0) FROM ordenes WHERE estado = 'activa' AND medio_pago = 'Sin pago'").fetchone()[0])
                 total_vueltos = float(connection.execute("SELECT COALESCE(SUM(vuelto), 0) FROM ordenes WHERE estado = 'activa' AND medio_pago = 'Efectivo'").fetchone()[0])
 
         products = self.get_products()
@@ -247,6 +253,7 @@ class Database:
             "total": efectivo + transferencia,
             "efectivo_esperado": float(cambio_inicial) + efectivo,
             "vueltos": total_vueltos,
+            "sin_pago": consumo_sin_pago,
             "stock": stock_rows,
         }
 

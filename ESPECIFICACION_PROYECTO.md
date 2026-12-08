@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS ordenes (
     comprador TEXT DEFAULT '',
     items_json TEXT NOT NULL,          -- JSON con {clave_producto: cantidad}
     total REAL NOT NULL,
-    medio_pago TEXT NOT NULL,          -- 'Efectivo' o 'Transferencia'
+    medio_pago TEXT NOT NULL,          -- 'Efectivo', 'Transferencia' o 'Sin pago'
     paga_con REAL,                     -- Nullable (solo Efectivo)
     vuelto REAL,                       -- Nullable (solo Efectivo)
     sincronizado INTEGER DEFAULT 0     -- 0 = Pendiente, 1 = Subido a Google Sheets
@@ -138,7 +138,8 @@ La interfaz principal contará con una navegación superior por pestañas (`CTkT
    * **Regla de consistencia:** Al presionar `+` desde `0` o tildar el checkbox, la cantidad pasa a `1`. Si la cantidad baja a `0`, se destilda el checkbox. No se permite cantidad $> 0$ sin checkbox marcado.
 4. **Panel de Cobro:**
    * **TOTAL:** Etiqueta grande calculada en tiempo real (`SUM(cant * precio)`).
-   * **Medio de Pago:** Selector obligatorio (`Efectivo` / `Transferencia`) que inicia **sin selección por defecto**.
+   * **Medio de Pago:** Selector obligatorio (`Efectivo` / `Transferencia` / `Sin pago`) que inicia sin selección por defecto.
+     * Cuando se selecciona `Sin pago`, Comprador / Mesa es obligatorio. La orden se registra con su total, descuenta stock, no suma ingresos ni efectivo esperado y se incluye por separado en Consumo Sin Pago / Artistas.
    * **Paga con:** Campo numérico habilitado únicamente cuando `Medio de Pago == "Efectivo"`.
    * **Vuelto:** Calculado en vivo (`Paga con - Total`) cuando es `Efectivo`. Si `Paga con < Total`, se muestra en rojo como alerta.
 5. **Botón `GUARDAR ORDEN` (y atajo `Ctrl+Enter`):**
@@ -155,7 +156,8 @@ La interfaz principal contará con una navegación superior por pestañas (`CTkT
   1. **Totales Financieros:**
      * Total recaudado en **Efectivo**.
      * Total recaudado en **Transferencia**.
-     * **Total General Vendido**.
+     * **Consumo Sin Pago / Artistas**.
+     * **Total General Vendido** (solo efectivo y transferencia; excluye consumo sin pago).
      * **Arqueo de Caja Física:** `Cambio Inicial` + `Ventas en Efectivo` = `Total Efectivo Esperado en Caja` (más total de vueltos entregados).
   2. **Estado de Stock por Producto:**
      * Tabla informativa con columnas: `Producto | Precio | Stock Inicial | Vendidos | Stock Restante`.
