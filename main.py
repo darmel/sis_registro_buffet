@@ -41,6 +41,8 @@ class CajaApp(ctk.CTk):
             on_status=self._status_from_thread,
         )
 
+        self.stock_widths = (240, 120, 130, 100, 150)
+
         self._build_ui()
         self._refresh_all()
         self._set_admin_controls(False)
@@ -165,7 +167,8 @@ class CajaApp(ctk.CTk):
     def _build_resumen(self) -> None:
         tab = self.tabview.tab("Resumen")
         tab.grid_columnconfigure(0, weight=1)
-        tab.grid_rowconfigure(1, weight=1)
+        tab.grid_rowconfigure(1, weight=0)
+        tab.grid_rowconfigure(2, weight=1)
 
         cards = ctk.CTkFrame(tab)
         cards.grid(row=0, column=0, sticky="ew", pady=(0, 8))
@@ -182,8 +185,15 @@ class CajaApp(ctk.CTk):
             label.pack(pady=(2, 8))
             self.summary_labels[key] = label
 
-        self.stock_scroll = ctk.CTkScrollableFrame(tab, label_text="Stock por Producto")
-        self.stock_scroll.grid(row=1, column=0, sticky="nsew")
+        self.stock_header = ctk.CTkFrame(tab, fg_color="#D8E8DE")
+        self.stock_header.grid(row=1, column=0, sticky="ew")
+        stock_titles = ("Producto", "Precio", "Stock Inicial", "Vendidos", "Stock Restante")
+        for column, (title, width) in enumerate(zip(stock_titles, self.stock_widths)):
+            self.stock_header.grid_columnconfigure(column, weight=0, minsize=width)
+            ctk.CTkLabel(self.stock_header, text=title, font=ctk.CTkFont(weight="bold"), text_color="#1B5E3B").grid(row=0, column=column, padx=8, pady=7, sticky="w")
+
+        self.stock_scroll = ctk.CTkScrollableFrame(tab, label_text="")
+        self.stock_scroll.grid(row=2, column=0, sticky="nsew")
 
     def _build_orders(self) -> None:
         tab = self.tabview.tab("Órdenes")
@@ -203,7 +213,7 @@ class CajaApp(ctk.CTk):
         titles = ("Orden", "Fecha", "Comprador", "Total", "Pago", "Estado", "Acciones")
         widths = (70, 150, 180, 100, 120, 100, 180)
         for column, (title, width) in enumerate(zip(titles, widths)):
-            header.grid_columnconfigure(column, weight=1 if column in (2, 6) else 0, minsize=width)
+            header.grid_columnconfigure(column, weight=0, minsize=width)
             ctk.CTkLabel(header, text=title, font=ctk.CTkFont(weight="bold"), text_color="#1B5E3B").grid(row=0, column=column, padx=6, pady=7, sticky="w")
 
         self.orders_scroll = ctk.CTkScrollableFrame(tab, label_text="")
@@ -533,13 +543,7 @@ class CajaApp(ctk.CTk):
         for widget in self.stock_scroll.winfo_children():
             widget.destroy()
 
-        header = ctk.CTkFrame(self.stock_scroll)
-        header.grid(row=0, column=0, sticky="ew")
-        for column, title in enumerate(("Producto", "Precio", "Stock Inicial", "Vendidos", "Stock Restante")):
-            header.grid_columnconfigure(column, weight=1)
-            ctk.CTkLabel(header, text=title, font=ctk.CTkFont(weight="bold")).grid(row=0, column=column, padx=8, pady=6, sticky="w")
-
-        for row_number, product in enumerate(data["stock"], start=1):
+        for row_number, product in enumerate(data["stock"], start=0):
             bg = "#FFFFFF"
             text_color = "#1A1A1A"
             if product["restante"] <= 0:
@@ -548,9 +552,10 @@ class CajaApp(ctk.CTk):
                 bg = "#FFF0A6"
             row = ctk.CTkFrame(self.stock_scroll, fg_color=bg)
             row.grid(row=row_number, column=0, sticky="ew", pady=1)
+            for column, width in enumerate(self.stock_widths):
+                row.grid_columnconfigure(column, weight=0, minsize=width)
             values = (product["nombre"], f"$ {product['precio']:,.0f}", str(product["stock_inicial"]), str(product["vendidos"]), str(product["restante"]))
             for column, value in enumerate(values):
-                row.grid_columnconfigure(column, weight=1)
                 ctk.CTkLabel(row, text=value, text_color=text_color).grid(row=0, column=column, padx=8, pady=6, sticky="w")
 
     def _set_admin_controls(self, enabled: bool) -> None:
@@ -797,7 +802,7 @@ class CajaApp(ctk.CTk):
             row.grid(row=row_number, column=0, sticky="ew", pady=2)
             widths = (70, 150, 180, 100, 120, 100, 180)
             for column, width in enumerate(widths):
-                row.grid_columnconfigure(column, weight=1 if column in (2, 6) else 0, minsize=width)
+                row.grid_columnconfigure(column, weight=0, minsize=width)
 
             estado = str(order.get("estado") or "activa")
             fg = "#F8CACA" if estado == "anulada" else "#FFFFFF"
